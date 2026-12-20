@@ -4,6 +4,12 @@ import pytest
 import allure
 
 from constants import CREATE_COURIER_URL
+from data import (
+    CREATE_COURIER_DATA_WITHOUT_LOGIN,
+    CREATE_COURIER_DATA_WITHOUT_PASSWORD,
+    CREATE_COURIER_DATA_WITH_EMPTY_LOGIN,
+    CREATE_COURIER_DATA_WITH_EMPTY_PASSWORD
+)
 
 @allure.feature("Создание курьера")
 class TestCreateCourier:
@@ -15,7 +21,6 @@ class TestCreateCourier:
         login = "courier" + str(random.randint(10000, 99999))
         password = "testpassword123"
 
-
         payload = {
             "login": login,
             "password": password,
@@ -24,8 +29,7 @@ class TestCreateCourier:
 
         response = requests.post(CREATE_COURIER_URL, data=payload)
         
-        if response.status_code == 201:
-            courier_for_cleanup.extend([login, password])
+        courier_for_cleanup.extend([login, password])
 
         assert response.status_code == 201
         assert response.json() == {"ok": True}
@@ -52,10 +56,10 @@ class TestCreateCourier:
     @pytest.mark.parametrize(
     "payload",
     [
-        {"password": "testpassword123", "firstName": "Test"},
-        {"login": "courier12345", "firstName": "Test"},
-        {"login": "", "password": "testpassword123", "firstName": "Test"},
-        {"login": "courier12345", "password": "", "firstName": "Test"}
+        CREATE_COURIER_DATA_WITHOUT_LOGIN,
+        CREATE_COURIER_DATA_WITHOUT_PASSWORD,
+        CREATE_COURIER_DATA_WITH_EMPTY_LOGIN,
+        CREATE_COURIER_DATA_WITH_EMPTY_PASSWORD
     ]
     )
     @allure.title("Создание курьера без обязательного поля")

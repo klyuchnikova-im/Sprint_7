@@ -3,6 +3,11 @@ import pytest
 import allure
 
 from constants import LOGIN_COURIER_URL
+from data import (
+    LOGIN_COURIER_DATA_WITH_WRONG_LOGIN,
+    LOGIN_COURIER_DATA_WITHOUT_LOGIN,
+    LOGIN_COURIER_DATA_WITHOUT_PASSWORD
+)
 
 @allure.feature("Авторизация курьера")
 class TestLoginCourier:
@@ -25,21 +30,16 @@ class TestLoginCourier:
         assert "id" in response.json()
     
     @allure.title("Авторизация с несуществующим логином")
-    @allure.description("Проверяем, что нельзя автоирзовать курьера, если использован неправлиьный логин.")
+    @allure.description("Проверяем, что нельзя авторизовать курьера, если использован неправильный логин.")
     def test_login_courier_with_wrong_login(self):
 
-        payload = {
-            "login": "courier123456",
-            "password": "testpassword123"
-        }
-
-        response = requests.post(LOGIN_COURIER_URL, data=payload)
+        response = requests.post(LOGIN_COURIER_URL, data=LOGIN_COURIER_DATA_WITH_WRONG_LOGIN)
 
         assert response.status_code == 404
         assert response.json()["message"] == "Учетная запись не найдена"
     
-    @allure.title("Авторизация с несуществующим паролем")
-    @allure.description("Проверяем, что нельзя автоирзовать курьера, если использован неправлиьный пароль.")    
+    @allure.title("Авторизация с неправильным паролем")
+    @allure.description("Проверяем, что нельзя авторизовать курьера, если использован неправильный пароль.")    
     def test_login_courier_with_wrong_password(self, courier):
 
         payload = {
@@ -53,14 +53,14 @@ class TestLoginCourier:
         assert response.json()["message"] == "Учетная запись не найдена"
         
     @pytest.mark.parametrize(
-        "payload",
-        [
-            {"password": "testpassword123"},
-            {"login": "courier123456"}
-        ]
+    "payload",
+    [
+        LOGIN_COURIER_DATA_WITHOUT_LOGIN,
+        LOGIN_COURIER_DATA_WITHOUT_PASSWORD
+    ]
     )
     @allure.title("Авторизация без обязательного поля")
-    @allure.description("Проверяем, что нельзя автоирзовать курьера при отсутствии логина или пароля.") 
+    @allure.description("Проверяем, что нельзя авторизовать курьера при отсутствии логина или пароля.") 
     def test_login_courier_without_required_field(self, payload):
 
         response = requests.post(LOGIN_COURIER_URL, data=payload)
